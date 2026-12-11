@@ -36,7 +36,13 @@ const ascii = (s: string) =>
     .toLowerCase();
 
 // Escapes BibTeX specials in text values. Not used for doi, where they are literal.
-const esc = (s: string) => s.replace(/[&%#_]/g, '\$&');
+const esc = (s: string) => s.replace(/[&%#_$]/g, (c) => `\\${c}`);
+
+export const STATUS_LABEL: Partial<Record<Pub['status'], string>> = {
+  accepted: 'Accepted',
+  under_review: 'Under review',
+  in_preparation: 'In preparation',
+};
 
 export function toBibtex(pub: Pub): string {
   const surname = ascii(pub.authors[0]?.trim().split(/\s+/).pop() ?? '');
@@ -53,12 +59,14 @@ export function toBibtex(pub: Pub): string {
         ? { type: 'inproceedings', venueField: 'booktitle' }
         : { type: 'misc', venueField: 'howpublished' };
 
+  // Unpublished papers carry their status, so a copied citation is not read as published.
+  const note = [STATUS_LABEL[pub.status], pub.note].filter(Boolean).join(', ');
   const fields = [
     `title = {{${esc(pub.title)}}}`,
     pub.authors.length > 0 ? `author = {${pub.authors.map(esc).join(' and ')}}` : null,
     pub.venue ? `${entry.venueField} = {${esc(pub.venue)}}` : null,
     pub.year !== undefined ? `year = {${pub.year}}` : null,
-    pub.note ? `note = {${esc(pub.note)}}` : null,
+    note ? `note = {${esc(note)}}` : null,
     pub.doi ? `doi = {${pub.doi}}` : null,
   ].filter((f): f is string => f !== null);
 

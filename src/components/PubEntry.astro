@@ -1,6 +1,6 @@
 ---
 import Prose from './Prose.astro';
-import { splitAuthors, toBibtex, type Pub } from '../lib/pubs';
+import { STATUS_LABEL, splitAuthors, toBibtex, type Pub } from '../lib/pubs';
 
 interface Props {
   pub: Pub;
@@ -16,11 +16,6 @@ const TYPE: Record<Pub['type'], string> = {
   preprint: 'Preprint',
   thesis: 'Thesis',
 };
-const STATUS: Partial<Record<Pub['status'], string>> = {
-  accepted: 'Accepted',
-  under_review: 'Under review',
-  in_preparation: 'In preparation',
-};
 
 const links: { label: string; href: string }[] = [];
 if (pub.pdf) links.push({ label: 'PDF', href: pub.pdf });
@@ -31,7 +26,7 @@ if (pub.slides) links.push({ label: 'Slides', href: pub.slides });
 if (pub.video) links.push({ label: 'Video', href: pub.video });
 ---
 <article class="pub">
-  <h3 class="pub-title">{pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}</h3>
+  <h3 class="pub-title">{pub.title}</h3>
   <p class="authors">
     {authors.map((a, i) => (
       <>
@@ -46,7 +41,7 @@ if (pub.video) links.push({ label: 'Video', href: pub.video });
   {pub.plain && <p class="plain">{pub.plain}</p>}
   <div class="row">
     <span class="pill pill-type">{TYPE[pub.type]}</span>
-    {STATUS[pub.status] && <span class="pill">{STATUS[pub.status]}</span>}
+    {STATUS_LABEL[pub.status] && <span class="pill">{STATUS_LABEL[pub.status]}</span>}
     {links.map((l) => (
       <a href={l.href}>{l.label}</a>
     ))}
@@ -63,6 +58,7 @@ if (pub.video) links.push({ label: 'Video', href: pub.video });
 <style>
   .pub {
     font-family: var(--font-sans);
+    overflow-wrap: anywhere;
     border: 1px solid var(--rule);
     border-radius: 6px;
     padding: 1rem 1.25rem;
@@ -74,10 +70,6 @@ if (pub.video) links.push({ label: 'Video', href: pub.video });
     font-weight: 600;
     color: var(--ink);
     margin: 0 0 0.25rem;
-  }
-
-  .pub-title a {
-    color: inherit;
   }
 
   .authors,
@@ -97,7 +89,6 @@ if (pub.video) links.push({ label: 'Video', href: pub.video });
   }
 
   .plain {
-    color: var(--muted);
     margin-top: 0.15rem;
   }
 
@@ -115,7 +106,6 @@ if (pub.video) links.push({ label: 'Video', href: pub.video });
     padding: 0.1rem 0.55rem;
     border: 1px solid var(--rule);
     border-radius: 999px;
-    background: transparent;
   }
 
   .pill-type {

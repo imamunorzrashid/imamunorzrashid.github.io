@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-20-portfolio-redesign-design.md`
 
+> **Superseded 2026-12-11:** the publications parts of Tasks 2 and 5 (`groupPublications`, `PubGroupKey`, [J1]-style numbering, type-group h2s) are replaced by `groupByYear(pubs)` and `toBibtex(pub)` in `src/lib/pubs.ts` and the year-section layout in the spec's `/publications/` row.
+
 ## Global Constraints
 
 - Sources of truth, in order: `docs/sources/cv-academic.txt`, then `docs/sources/cv-lecturer.txt`, then `legacy/index.html`. Use the links in `docs/sources/cv-links.md`. Where the CVs disagree on a fact, write `TODO(Mamun)`. Never show the phone number or referees' contact details on the site.

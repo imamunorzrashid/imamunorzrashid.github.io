@@ -18,18 +18,18 @@ const links: { label: string; href: string | undefined }[] = [
 ---
 <Base title="Publications">
   <header class="pubs-band">
-    <div class="band-inner">
-      <p class="eyebrow">Publications</p>
-      <h1>{pubs.length === 1 ? '1 publication' : `${pubs.length} publications`}</h1>
+    <p class="eyebrow">Publications</p>
+    <h1>{pubs.length === 1 ? '1 publication' : `${pubs.length} publications`}</h1>
+    {links.length > 0 && (
       <p class="intro">
-        Peer-reviewed papers, newest first.{links.length > 0 && ' Also on '}{links.map((l, i) => (
+        Also listed on {links.map((l, i) => (
           <>
             {i > 0 && ' · '}
             <a href={l.href}>{l.label}</a>
           </>
-        ))}{links.length > 0 && '.'}
+        ))}.
       </p>
-    </div>
+    )}
   </header>
 
   {groups.map((g) => (
@@ -63,18 +63,11 @@ const links: { label: string; href: string | undefined }[] = [
 
   <style>
     .pubs-band {
-      width: 100vw;
-      margin-inline: calc(50% - 50vw);
       margin-top: -2.5rem;
       padding: 2.5rem 0 2rem;
-      background: var(--figure-bg);
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .band-inner {
-      max-width: 44rem;
-      margin: 0 auto;
-      padding-inline: 16px;
+      /* Flat tint with a 1px rule at the bottom, bled to both viewport edges. Hard stops, so no visible gradient.
+         border-image outset only paints; width:100vw would add scrollbar-width horizontal scroll on Windows. */
+      border-image: linear-gradient(to top, var(--rule) 1px, var(--figure-bg) 1px) fill 0 / 0 / 0 100vw;
     }
 
     .eyebrow {
@@ -86,7 +79,7 @@ const links: { label: string; href: string | undefined }[] = [
       margin: 0 0 0.5rem;
     }
 
-    .band-inner h1 {
+    .pubs-band h1 {
       margin: 0 0 0.5rem;
     }
 

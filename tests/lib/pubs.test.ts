@@ -92,8 +92,14 @@ describe('toBibtex', () => {
 
   test('escapes ampersands in text values', () => {
     const out = toBibtex(p({ title: 'Grid & Load', authors: ['A. B. Smith'], venue: 'R&D Journal', year: 2026 }));
-    expect(out).toContain('  title = {{Grid \& Load}},');
-    expect(out).toContain('  journal = {R\&D Journal},');
+    expect(out).toContain(String.raw`  title = {{Grid \& Load}},`);
+    expect(out).toContain(String.raw`  journal = {R\&D Journal},`);
+  });
+
+  test('puts the status in the note for unpublished papers, so a citation is not read as published', () => {
+    const out = toBibtex(p({ title: 'Grid', authors: ['A. Smith'], status: 'under_review', note: 'Second round' }));
+    expect(out).toContain('  note = {Under review, Second round}');
+    expect(toBibtex(p({ title: 'Grid', status: 'accepted' }))).toContain('  note = {Accepted}');
   });
 
   test('falls back to key "pub" when there is nothing to build a key from', () => {
