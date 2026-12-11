@@ -79,7 +79,7 @@ const workGroups = [
 const workOrder = workGroups.flatMap((g) => g.items);
 
 const eduSorted = recentFirst(shownEducation, (e) => e.degree);
-const awardsDated = awards.map((a) => ({ ...a, start: a.date, end: a.end ?? a.date }));
+const awardsDated = awards.map((a) => ({ ...a, start: a.date, end: a.end || a.date }));
 const awardsSorted = recentFirst(awardsDated, (a) => a.title);
 // Recognition groups: academic first, then international.
 const awardGroups = [
@@ -274,7 +274,7 @@ test.describe('About page', () => {
     for (const [i, a] of awardOrder.entries()) {
       const item = items.nth(i);
       await expect(item.locator('.award-title')).toHaveText(a.title);
-      await expect(item.locator('.year')).toHaveText(formatRange(a.date, a.end ?? a.date));
+      await expect(item.locator('.year')).toHaveText(formatRange(a.date, a.end || a.date));
       // Line 2 is the issuer, the first .meta in the item.
       await expect(item.locator('.meta').first()).toHaveText(a.issuer);
       if (a.description) await expect(item).not.toContainText(a.description);

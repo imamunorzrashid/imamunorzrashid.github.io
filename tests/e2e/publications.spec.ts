@@ -21,11 +21,11 @@ test('publications h2s are a known subset in the expected order', async ({ page 
   expect(idx).toEqual([...idx].sort((a, b) => a - b));
 });
 
-test('Next Energy is listed under Accepted as [S1]', async ({ page }) => {
+test('Next Energy (2027) is the newest journal article, listed first as [J2]', async ({ page }) => {
   await page.goto('/publications/');
-  const entry = groupOf(page, 'Accepted').locator('li').filter({ hasText: 'Next Energy' });
-  await expect(entry).toHaveCount(1);
-  await expect(entry).toHaveText(/^\[S1\]/);
+  const first = groupOf(page, 'Journal Articles').locator('li').first();
+  await expect(first).toContainText('Next Energy');
+  await expect(first).toHaveText(/^\[J2\]/);
 });
 
 test('every DOI link has a non-empty path', async ({ page }) => {
