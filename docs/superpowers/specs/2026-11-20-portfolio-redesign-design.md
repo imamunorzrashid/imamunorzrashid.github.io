@@ -29,6 +29,7 @@ Content edits must not require touching code. Mamun fills a form for a section, 
 ## Anti-goals (a failure even if it technically works)
 
 - Any of these in the design: gradients, glows, glassmorphism, drop shadows on content, a card border around every item, icons next to every heading, uppercase eyebrow labels, animated counters, typing effects, scroll-reveal animations, emoji, stat badges, a full-viewport hero, a "Hi, I'm…" opener.
+- Exception (Mamun, 2026-12-11): `/publications/` follows a reference layout Mamun chose. It may use a full-width tinted header band with a small uppercase label above the h1, a thin-bordered, rounded box around each paper, pill labels for the paper type and status, and a Copy BibTeX button. Shadows, gradients and animation stay banned there too. The exception covers that page only.
 - Third-party widgets, except the Flag Counter in the footer (Mamun, 2026-11-21).
 - Copy containing stock AI phrasing (see the banned list under Constraints).
 - Any invented fact. Dates, CGPA, rank, author lists, venues and publication status come only from the existing site or from Mamun. Anything unclear is marked `TODO(Mamun)` and listed in `docs/content-todo.md`.
@@ -82,7 +83,7 @@ The website does **not** show his phone number or the referees' contact details.
 |---|---|
 | `/` | Photo, name, title line, affiliation, bio paragraph, "seeking" line, text links, research interests, latest 5 news items, featured publications (`profile`, `news`, `publications`) |
 | `/research/` | Research statement, research themes, each with a short summary (`researchPage`) |
-| `/publications/` | Grouped and numbered: Journal Articles [J], Conference Papers [C], Accepted [S], Under Review [U], In Preparation [P]. Reverse chronological within each group, with Mamun's name in bold (`publications`, `profile.pub_name`) |
+| `/publications/` | Header band: small uppercase "Publications" label, h1 "<n> publications" ("1 publication" when there is one), an intro line with Scholar and ORCID links. Then one section per year, newest first, with an h2 "<year> (<count>)"; papers with no year come first under "Forthcoming". Each paper is a bordered box: title, authors (Mamun's name in bold), venue in italics with note and year, then a row with a type pill (Journal, Conference, Preprint, Thesis), a status pill when not published, PDF / DOI / Link / Code / Slides / Video links, and a Copy BibTeX button. The abstract stays a fold-out. No [J1]-style numbering. No filters or search until there are about 15 papers. (Mamun, 2026-12-11) (`publications`, `profile.pub_name`) |
 | `/projects/` | Title, period, summary, tags, links (`projects`) |
 | `/academics/` | Education entries, then technical skills (`education`, `profile`). (Mamun, 2026-11-21) |
 | `/experience/` | Research, industry and leadership experience, then talks and service (`experience`, `activities`). (Mamun, 2026-11-21) |
@@ -102,7 +103,7 @@ Shorthand used below: `str`, `str?` (optional, and an empty string from the CMS 
 - **researchPage** (`src/content/pages/research.yaml`, single): `statement: md`, `themes: [{title, summary: md}]`
 - **teachingPage** (`src/content/pages/teaching.yaml`, single): `statement: md`, `course_groups: [{department, courses: [str] (at least one)}]`
 - **news** (`src/content/news/*.yaml`): `date: ym`, `text: md`, `link: str?`
-- **publications** (`src/content/publications/*.yaml`): `title`, `authors: [str]`, `venue`, `type: journal|conference|preprint|thesis`, `status: published|accepted|under_review|in_preparation` (groups: Journal Articles [J], Conference Papers [C], Accepted [S], Under Review [U], In Preparation [P], following the CV's numbering), `year: number?` (required unless the status is `in_preparation`), `doi?`, `url?`, `pdf?`, `code?`, `featured: bool = false`, `note?`, `abstract: md?` (shown as a fold-out under the paper; Mamun, 2026-11-21)
+- **publications** (`src/content/publications/*.yaml`): `title`, `authors: [str]`, `venue`, `type: journal|conference|preprint|thesis`, `status: published|accepted|under_review|in_preparation` (the page groups papers by year and shows type and status as pills; Mamun, 2026-12-11), `year: number?` (required unless the status is `in_preparation`), `doi?`, `url?`, `pdf?`, `code?`, `featured: bool = false`, `note?`, `abstract: md?` (shown as a fold-out under the paper; Mamun, 2026-11-21)
 - **projects** (`src/content/projects/*.yaml`): `title`, `order: number = 100`, `start: ym?`, `end: ym?`, `summary: md`, `tags: [str]`, `links: {code?, paper?, demo?}`, `image?`, `image_alt?` (required if `image` is set), `featured: bool = false`
 - **education** (`src/content/education/*.yaml`): `degree`, `institution`, `location?`, `start: ym?`, `end: ym?` (if only `end` is set, show just that date), `thesis_title?`, `supervisor?`, `details: [str]`
 - **experience** (`src/content/experience/*.yaml`): `role`, `org`, `kind: research|industry|leadership`, `start: ym`, `end: ym?`, `location?`, `link?`, `points: [str]`

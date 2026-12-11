@@ -17,7 +17,7 @@ Personal academic site for Mamun Or Rashid. It serves two audiences: PhD supervi
 - Never invent facts: dates, CGPA, rank, authors, venues, publication status, awards. Unknown facts become `TODO(Mamun)` and get a line in `docs/content-todo.md`.
 - Content lives only in `src/content/**/*.yaml`. Pages never hard-code content.
 - No Tailwind, no UI kits, no icon libraries. Use plain CSS custom properties in `src/styles/global.css`.
-- Follow the spec's anti-goals list (no gradients, shadows, card grids, eyebrow labels, animations, emoji).
+- Follow the spec's anti-goals list (no gradients, shadows, card grids, eyebrow labels, animations, emoji). The one exception is the `/publications/` layout the spec describes.
 - Check current Astro and Sveltia APIs with Context7 before writing config code.
 - Commit after each task with a conventional message. Work on the `redesign` branch. Never push to `main` without Mamun's approval.
 
