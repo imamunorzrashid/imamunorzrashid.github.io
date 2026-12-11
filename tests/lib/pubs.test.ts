@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { groupPublications, splitAuthors } from '../../src/lib/pubs';
+import { groupByYear, splitAuthors, toBibtex } from '../../src/lib/pubs';
 import type { Pub } from '../../src/lib/pubs';
 
 const p = (o: Partial<Pub>): Pub => ({
@@ -12,47 +12,92 @@ const p = (o: Partial<Pub>): Pub => ({
   ...o,
 } as Pub);
 
-describe('groupPublications', () => {
-  test('groups, orders and labels', () => {
-    const pubs: Pub[] = [
-      p({ title: 'a', type: 'journal', status: 'published', year: 2025 }),
-      p({ title: 'b', type: 'conference', status: 'published', year: 2024 }),
-      p({ title: 'c', type: 'journal', status: 'accepted', year: 2026 }),
-      p({ title: 'd', type: 'journal', status: 'under_review' }),
-      p({ title: 'e', type: 'journal', status: 'in_preparation' }),
-      p({ title: 'f', type: 'journal', status: 'published', year: 2023 }),
-    ];
-    const groups = groupPublications(pubs);
-    expect(groups.map((g) => g.key)).toEqual([
-      'journal',
-      'conference',
-      'accepted',
-      'under_review',
-      'in_preparation',
+describe('groupByYear', () => {
+  test('newest year first, Forthcoming first, titles sorted within a year', () => {
+    const groups = groupByYear([
+      p({ title: 'b', year: 2025 }),
+      p({ title: 'd', status: 'in_preparation' }),
+      p({ title: 'a', year: 2026 }),
+      p({ title: 'c', year: 2026 }),
+      p({ title: 'e', year: 2024 }),
     ]);
-    expect(groups.map((g) => g.label)).toEqual([
-      'Journal Articles',
-      'Conference Papers',
-      'Accepted',
-      'Under Review',
-      'In Preparation',
-    ]);
-    expect(groups.map((g) => g.prefix)).toEqual(['J', 'C', 'S', 'U', 'P']);
-    expect(groups[0].items.map((i) => i.title)).toEqual(['a', 'f']);
+    expect(groups.map((g) => g.label)).toEqual(['Forthcoming', '2026', '2025', '2024']);
+    expect(groups.map((g) => g.year)).toEqual([undefined, 2026, 2025, 2024]);
+    expect(groups[1].items.map((i) => i.title)).toEqual(['a', 'c']);
   });
 
-  test('accepted journal lands in accepted, not journal', () => {
-    const groups = groupPublications([p({ title: 'c', type: 'journal', status: 'accepted' })]);
-    expect(groups.map((g) => g.key)).toEqual(['accepted']);
+  test('no Forthcoming group when every paper has a year', () => {
+    const groups = groupByYear([p({ year: 2025 })]);
+    expect(groups.map((g) => g.label)).toEqual(['2025']);
   });
 
-  test('missing year sorts last, then by title', () => {
-    const groups = groupPublications([
-      p({ title: 'z', status: 'published', year: 2020 }),
-      p({ title: 'b', status: 'published' }),
-      p({ title: 'a', status: 'published' }),
-    ]);
-    expect(groups[0].items.map((i) => i.title)).toEqual(['z', 'a', 'b']);
+  test('empty input gives no groups', () => {
+    expect(groupByYear([])).toEqual([]);
+  });
+});
+
+describe('toBibtex', () => {
+  test('journal with note and doi, exact output', () => {
+    const pub = p({
+      title: 'Enhancing Cyber-resilient Frequency Control of Isolated Microgrids',
+      authors: ['M. O. Rashid', 'T. Sultana'],
+      venue: 'Next Energy',
+      type: 'journal',
+      year: 2027,
+      note: 'vol. 14, Art. no. 101200',
+      doi: '10.1016/j.nxener.2026.101200',
+    });
+    expect(toBibtex(pub)).toBe(
+      [
+        '@article{rashid2027enhancing,',
+        '  title = {{Enhancing Cyber-resilient Frequency Control of Isolated Microgrids}},',
+        '  author = {M. O. Rashid and T. Sultana},',
+        '  journal = {Next Energy},',
+        '  year = {2027},',
+        '  note = {vol. 14, Art. no. 101200},',
+        '  doi = {10.1016/j.nxener.2026.101200}',
+        '}',
+      ].join('\n'),
+    );
+  });
+
+  test('conference uses @inproceedings and booktitle', () => {
+    const out = toBibtex(
+      p({
+        title: 'An Optimized Switching Scheme',
+        authors: ['S. Mondal', 'M. O. Rashid'],
+        venue: 'Proc. 2025 IEEE ICM',
+        type: 'conference',
+        year: 2025,
+      }),
+    );
+    expect(out.startsWith('@inproceedings{mondal2025optimized,\n')).toBe(true);
+    expect(out).toContain('  booktitle = {Proc. 2025 IEEE ICM},');
+    expect(out).not.toContain('doi');
+    expect(out).not.toContain('note');
+  });
+
+  test('no-year in-preparation entry has no year field and a key without a year', () => {
+    const out = toBibtex(
+      p({
+        title: 'Domain adaptation for microgrids',
+        authors: ['M. O. Rashid'],
+        venue: 'Energy',
+        status: 'in_preparation',
+      }),
+    );
+    expect(out.startsWith('@article{rashiddomain,\n')).toBe(true);
+    expect(out).not.toContain('year');
+  });
+
+  test('escapes ampersands in text values', () => {
+    const out = toBibtex(p({ title: 'Grid & Load', authors: ['A. B. Smith'], venue: 'R&D Journal', year: 2026 }));
+    expect(out).toContain('  title = {{Grid \& Load}},');
+    expect(out).toContain('  journal = {R\&D Journal},');
+  });
+
+  test('falls back to key "pub" when there is nothing to build a key from', () => {
+    expect(toBibtex(p({ title: 'a', authors: [] })).startsWith('@article{pub,\n')).toBe(true);
   });
 });
 

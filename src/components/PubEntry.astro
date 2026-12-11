@@ -1,78 +1,156 @@
 ---
 import Prose from './Prose.astro';
-import { splitAuthors, type Pub } from '../lib/pubs';
+import { splitAuthors, toBibtex, type Pub } from '../lib/pubs';
 
 interface Props {
   pub: Pub;
   selfName: string;
-  label?: string;
 }
 
-const { pub, selfName, label } = Astro.props;
+const { pub, selfName } = Astro.props;
 const authors = splitAuthors(pub.authors, selfName);
 
+const TYPE: Record<Pub['type'], string> = {
+  journal: 'Journal',
+  conference: 'Conference',
+  preprint: 'Preprint',
+  thesis: 'Thesis',
+};
 const STATUS: Partial<Record<Pub['status'], string>> = {
   accepted: 'Accepted',
   under_review: 'Under review',
   in_preparation: 'In preparation',
 };
 
-const metaItems: { label: string; href?: string }[] = [];
-const status = STATUS[pub.status];
-if (status) metaItems.push({ label: status });
-if (pub.doi) metaItems.push({ label: 'DOI', href: `https://doi.org/${pub.doi}` });
-if (pub.url) metaItems.push({ label: 'Link', href: pub.url });
-if (pub.pdf) metaItems.push({ label: 'PDF', href: pub.pdf });
-if (pub.code) metaItems.push({ label: 'Code', href: pub.code });
-if (pub.slides) metaItems.push({ label: 'Slides', href: pub.slides });
-if (pub.video) metaItems.push({ label: 'Video', href: pub.video });
-
-const tail = `${pub.note ? `, ${pub.note}` : ''}${pub.year !== undefined ? `, ${pub.year}` : ''}`;
+const links: { label: string; href: string }[] = [];
+if (pub.pdf) links.push({ label: 'PDF', href: pub.pdf });
+if (pub.doi) links.push({ label: 'DOI', href: `https://doi.org/${pub.doi}` });
+if (pub.url) links.push({ label: 'Link', href: pub.url });
+if (pub.code) links.push({ label: 'Code', href: pub.code });
+if (pub.slides) links.push({ label: 'Slides', href: pub.slides });
+if (pub.video) links.push({ label: 'Video', href: pub.video });
 ---
-<div class="pub">
-  {label ? `[${label}] ` : ''}{authors.map((a, i) => (
-    <>
-      {i > 0 && ', '}
-      {a.self ? <strong>{a.name}</strong> : a.name}
-    </>
-  ))}, “{pub.title},” <em>{pub.venue}</em>{tail}.{' '}
-  {pub.plain && <span class="plain">{pub.plain}</span>}
-  {metaItems.length > 0 && (
-    <span class="meta">
-      {metaItems.map((m, i) => (
-        <>
-          {i > 0 && ' · '}
-          {m.href ? <a href={m.href}>{m.label}</a> : m.label}
-        </>
-      ))}
-    </span>
-  )}
+<article class="pub">
+  <h3 class="pub-title">{pub.url ? <a href={pub.url}>{pub.title}</a> : pub.title}</h3>
+  <p class="authors">
+    {authors.map((a, i) => (
+      <>
+        {i > 0 && ', '}
+        {a.self ? <strong>{a.name}</strong> : a.name}
+      </>
+    ))}
+  </p>
+  <p class="venue">
+    <em>{pub.venue}</em>{pub.note && `, ${pub.note}`}{pub.year !== undefined && ` (${pub.year})`}
+  </p>
+  {pub.plain && <p class="plain">{pub.plain}</p>}
+  <div class="row">
+    <span class="pill pill-type">{TYPE[pub.type]}</span>
+    {STATUS[pub.status] && <span class="pill">{STATUS[pub.status]}</span>}
+    {links.map((l) => (
+      <a href={l.href}>{l.label}</a>
+    ))}
+    <button type="button" class="copy-bib" data-bibtex={toBibtex(pub)} aria-live="polite" hidden>Copy BibTeX</button>
+  </div>
   {pub.abstract && (
     <details class="abstract">
       <summary>Abstract</summary>
       <Prose md={pub.abstract} />
     </details>
   )}
-</div>
+</article>
 
 <style>
-  .pub .meta,
-  .pub .plain {
-    display: block;
-    margin-top: 0.15rem;
+  .pub {
+    font-family: var(--font-sans);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
   }
 
-  .pub .plain {
+  .pub-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 0.25rem;
+  }
+
+  .pub-title a {
+    color: inherit;
+  }
+
+  .authors,
+  .venue,
+  .plain {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  .authors {
+    color: var(--ink);
+  }
+
+  .venue,
+  .plain {
     color: var(--muted);
   }
 
-  /* Summary looks like .meta but keeps its default display, so the disclosure marker still shows. */
-  .abstract {
+  .plain {
+    color: var(--muted);
     margin-top: 0.15rem;
   }
 
-  .abstract summary {
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .pill {
+    font-size: 0.75rem;
+    color: var(--ink);
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .pill-type {
+    background: var(--figure-bg);
+  }
+
+  .row a {
+    font-size: 0.8rem;
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .copy-bib {
+    margin-left: auto;
     font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 0.25rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .copy-bib:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Summary looks like the meta lines but keeps its default display, so the disclosure marker still shows. */
+  .abstract {
+    margin-top: 0.5rem;
+  }
+
+  .abstract summary {
     font-size: 0.9rem;
     color: var(--muted);
     cursor: pointer;

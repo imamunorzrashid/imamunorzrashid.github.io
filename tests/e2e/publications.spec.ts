@@ -7,25 +7,89 @@ const research = load(readFileSync(new URL('../../src/content/pages/research.yam
   themes?: { title: string }[];
 };
 
-const ORDER = ['Journal Articles', 'Conference Papers', 'Accepted', 'Under Review', 'In Preparation'];
+type PubYaml = {
+  title: string;
+  year?: number;
+  type: 'journal' | 'conference' | 'preprint' | 'thesis';
+  status: 'published' | 'accepted' | 'under_review' | 'in_preparation';
+  doi?: string;
+  abstract?: string;
+  plain?: string;
+  slides?: string;
+  video?: string;
+};
 
-const groupOf = (page: import('@playwright/test').Page, heading: string) =>
-  page.locator('section').filter({ has: page.getByRole('heading', { name: heading, exact: true }) });
+const dir = new URL('../../src/content/publications/', import.meta.url);
+const pubs = readdirSync(dir)
+  .filter((f) => f.endsWith('.yaml'))
+  .map((f) => load(readFileSync(new URL(f, dir), 'utf8')) as PubYaml);
 
-test('publications h2s are a known subset in the expected order', async ({ page }) => {
+const TYPE_LABEL: Record<PubYaml['type'], string> = {
+  journal: 'Journal',
+  conference: 'Conference',
+  preprint: 'Preprint',
+  thesis: 'Thesis',
+};
+const STATUS_LABEL: Partial<Record<PubYaml['status'], string>> = {
+  accepted: 'Accepted',
+  under_review: 'Under review',
+  in_preparation: 'In preparation',
+};
+
+// The <li> that holds one paper, found by its title in an h3.
+const itemFor = (page: import('@playwright/test').Page, title: string) =>
+  page.locator('li').filter({ has: page.getByRole('heading', { level: 3, name: title, exact: true }) });
+
+test('one h1 "<n> publications" where n is the number of YAML entries', async ({ page }) => {
   await page.goto('/publications/');
-  const headings = await page.locator('h2').allTextContents();
-  expect(headings.length).toBeGreaterThan(0);
-  for (const h of headings) expect(ORDER).toContain(h);
-  const idx = headings.map((h) => ORDER.indexOf(h));
-  expect(idx).toEqual([...idx].sort((a, b) => a - b));
+  const h1 = page.locator('h1');
+  await expect(h1).toHaveCount(1);
+  const n = pubs.length;
+  await expect(h1).toHaveText(n === 1 ? '1 publication' : `${n} publications`);
 });
 
-test('Next Energy (2027) is the newest journal article, listed first as [J2]', async ({ page }) => {
+test('a small label reads "Publications" above the h1', async ({ page }) => {
   await page.goto('/publications/');
-  const first = groupOf(page, 'Journal Articles').locator('li').first();
-  await expect(first).toContainText('Next Energy');
-  await expect(first).toHaveText(/^\[J2\]/);
+  await expect(page.locator('.eyebrow')).toHaveText('Publications');
+});
+
+test('h2s are years newest first, Forthcoming first, each with its count', async ({ page }) => {
+  await page.goto('/publications/');
+  const counts = new Map<string, number>();
+  for (const pub of pubs) {
+    const label = pub.year === undefined ? 'Forthcoming' : String(pub.year);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  const labels = [...counts.keys()].sort((a, b) => {
+    if (a === 'Forthcoming') return -1;
+    if (b === 'Forthcoming') return 1;
+    return Number(b) - Number(a);
+  });
+  await expect(page.locator('main h2')).toHaveText(labels.map((l) => `${l} (${counts.get(l)})`));
+});
+
+test('each YAML publication is in exactly one li, with its type pill and a status pill only when not published', async ({
+  page,
+}) => {
+  await page.goto('/publications/');
+  for (const pub of pubs) {
+    const item = itemFor(page, pub.title);
+    await expect(item, pub.title).toHaveCount(1);
+    await expect(item.locator('.pill-type')).toHaveText(TYPE_LABEL[pub.type]);
+    const status = item.locator('.pill:not(.pill-type)');
+    if (pub.status === 'published') await expect(status).toHaveCount(0);
+    else await expect(status).toHaveText(STATUS_LABEL[pub.status] ?? '');
+  }
+});
+
+test('DOI link points to https://doi.org/<doi> when the YAML sets doi', async ({ page }) => {
+  await page.goto('/publications/');
+  for (const pub of pubs) {
+    const item = itemFor(page, pub.title);
+    const doi = item.getByRole('link', { name: 'DOI', exact: true });
+    if (pub.doi) await expect(doi).toHaveAttribute('href', `https://doi.org/${pub.doi}`);
+    else await expect(doi).toHaveCount(0);
+  }
 });
 
 test('every DOI link has a non-empty path', async ({ page }) => {
@@ -36,35 +100,47 @@ test('every DOI link has a non-empty path', async ({ page }) => {
   for (const href of hrefs) expect(new URL(href).pathname.length).toBeGreaterThan(1);
 });
 
+test('each paper has a Copy BibTeX button that is shown and carries a BibTeX entry', async ({ page }) => {
+  await page.goto('/publications/');
+  for (const pub of pubs) {
+    const button = itemFor(page, pub.title).getByRole('button', { name: 'Copy BibTeX' });
+    await expect(button).toBeVisible();
+    expect(await button.getAttribute('data-bibtex')).toMatch(/^@/);
+  }
+});
+
+test('Next Energy (2027) is the first paper under the 2027 heading', async ({ page }) => {
+  await page.goto('/publications/');
+  const section = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { level: 2, name: /^2027 / }) });
+  await expect(section.locator('li').first()).toContainText('Next Energy');
+});
+
+test('a paper with no year sits under Forthcoming and its venue line has no 4-digit year', async ({ page }) => {
+  await page.goto('/publications/');
+  const undated = pubs.filter((p) => p.year === undefined);
+  test.skip(undated.length === 0, 'No undated publications right now');
+  const section = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { level: 2, name: /^Forthcoming / }) });
+  await expect(section).toHaveCount(1);
+  for (const pub of undated) {
+    await expect(section.getByRole('heading', { level: 3, name: pub.title, exact: true })).toHaveCount(1);
+    await expect(itemFor(page, pub.title).locator('.venue')).not.toHaveText(/\b\d{4}\b/);
+  }
+});
+
 test('no publication text contains "undefined" or "null"', async ({ page }) => {
   await page.goto('/publications/');
   const text = await page.locator('body').innerText();
   expect(text).not.toMatch(/undefined|null/);
 });
 
-test('in-preparation entries have no DOI link and no year', async ({ page }) => {
-  await page.goto('/publications/');
-  const group = groupOf(page, 'In Preparation');
-  const n = await group.count();
-  test.skip(n === 0, 'No in-preparation publications (PADV review removed by Mamun 2026-11-20)');
-  const items = group.locator('li');
-  const count = await items.count();
-  expect(count).toBeGreaterThan(0);
-  for (let i = 0; i < count; i++) {
-    const li = items.nth(i);
-    await expect(li.locator('a[href^="https://doi.org/"]')).toHaveCount(0);
-    expect(await li.innerText()).not.toMatch(/\b\d{4}\b/);
-  }
-});
-
 test('each publication shows an Abstract fold-out only when its YAML has an abstract', async ({ page }) => {
   await page.goto('/publications/');
-  const dir = new URL('../../src/content/publications/', import.meta.url);
-  const pubs = readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => load(readFileSync(new URL(f, dir), 'utf8')) as { title: string; abstract?: string });
   for (const pub of pubs) {
-    const entry = page.locator('li').filter({ hasText: pub.title });
+    const entry = itemFor(page, pub.title);
     await expect(entry).toHaveCount(1);
     const details = entry.locator('details');
     if (pub.abstract) {
@@ -78,12 +154,8 @@ test('each publication shows an Abstract fold-out only when its YAML has an abst
 
 test('plain line, Slides and Video show only when the YAML sets them', async ({ page }) => {
   await page.goto('/publications/');
-  const dir = new URL('../../src/content/publications/', import.meta.url);
-  const pubs = readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .map((f) => load(readFileSync(new URL(f, dir), 'utf8')) as { title: string; plain?: string; slides?: string; video?: string });
   for (const pub of pubs) {
-    const entry = page.locator('li').filter({ hasText: pub.title });
+    const entry = itemFor(page, pub.title);
     await expect(entry).toHaveCount(1);
     const plain = entry.locator('.plain');
     if (pub.plain) await expect(plain).toHaveText(pub.plain);
@@ -95,6 +167,13 @@ test('plain line, Slides and Video show only when the YAML sets them', async ({ 
     if (pub.video) await expect(video).toHaveAttribute('href', pub.video);
     else await expect(video).toHaveCount(0);
   }
+});
+
+test('publications do not scroll horizontally at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/publications/');
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(375);
 });
 
 test('research has one h1 "Research"', async ({ page }) => {

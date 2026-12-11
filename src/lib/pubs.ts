@@ -3,37 +3,21 @@ import type { publication } from './schema';
 
 export type Pub = z.infer<typeof publication>;
 
-export type PubGroupKey = 'journal' | 'conference' | 'accepted' | 'under_review' | 'in_preparation';
+export type YearGroup = { label: string; year: number | undefined; items: Pub[] };
 
-const GROUPS: { key: PubGroupKey; label: string; prefix: 'J' | 'C' | 'S' | 'U' | 'P' }[] = [
-  { key: 'journal', label: 'Journal Articles', prefix: 'J' },
-  { key: 'conference', label: 'Conference Papers', prefix: 'C' },
-  { key: 'accepted', label: 'Accepted', prefix: 'S' },
-  { key: 'under_review', label: 'Under Review', prefix: 'U' },
-  { key: 'in_preparation', label: 'In Preparation', prefix: 'P' },
-];
-
-function groupKey(p: Pub): PubGroupKey {
-  if (p.status === 'accepted') return 'accepted';
-  if (p.status === 'under_review') return 'under_review';
-  if (p.status === 'in_preparation') return 'in_preparation';
-  return p.type === 'journal' ? 'journal' : 'conference';
-}
-
-// Year descending, missing year last, then title.
-function byYearThenTitle(a: Pub, b: Pub): number {
-  if (a.year === undefined || b.year === undefined) {
-    if (a.year === b.year) return a.title.localeCompare(b.title);
-    return a.year === undefined ? 1 : -1;
-  }
-  return b.year - a.year || a.title.localeCompare(b.title);
-}
-
-export function groupPublications(pubs: Pub[]) {
-  return GROUPS.map((g) => ({
-    ...g,
-    items: pubs.filter((p) => groupKey(p) === g.key).sort(byYearThenTitle),
-  })).filter((g) => g.items.length > 0);
+// Newest year first. Papers with no year (Forthcoming) come first, titles sort within a year.
+// Array sort moves undefined to the end without calling the comparator, so a numeric key is used instead.
+export function groupByYear(pubs: Pub[]): YearGroup[] {
+  const key = (p: Pub) => p.year ?? Infinity;
+  const keys = [...new Set(pubs.map(key))].sort((a, b) => b - a);
+  return keys.map((k) => {
+    const year = k === Infinity ? undefined : k;
+    return {
+      label: year === undefined ? 'Forthcoming' : String(year),
+      year,
+      items: pubs.filter((p) => key(p) === k).sort((a, b) => a.title.localeCompare(b.title)),
+    };
+  });
 }
 
 // Dots become spaces and runs of spaces collapse, so "M. O. Rashid" matches "M.O. Rashid" but not "Mo Rashid".
@@ -42,4 +26,41 @@ const norm = (s: string) => s.toLowerCase().replace(/\./g, ' ').replace(/\s+/g, 
 export function splitAuthors(authors: string[], self: string): { name: string; self: boolean }[] {
   const me = norm(self);
   return authors.map((name) => ({ name, self: norm(name) === me }));
+}
+
+const ascii = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z]/g, '')
+    .toLowerCase();
+
+// Escapes BibTeX specials in text values. Not used for doi, where they are literal.
+const esc = (s: string) => s.replace(/[&%#_]/g, '\$&');
+
+export function toBibtex(pub: Pub): string {
+  const surname = ascii(pub.authors[0]?.trim().split(/\s+/).pop() ?? '');
+  const word = pub.title
+    .split(/\s+/)
+    .map(ascii)
+    .find((w) => w.length >= 4);
+  const key = [surname, pub.year ?? '', word ?? ''].join('') || 'pub';
+
+  const entry =
+    pub.type === 'journal'
+      ? { type: 'article', venueField: 'journal' }
+      : pub.type === 'conference'
+        ? { type: 'inproceedings', venueField: 'booktitle' }
+        : { type: 'misc', venueField: 'howpublished' };
+
+  const fields = [
+    `title = {{${esc(pub.title)}}}`,
+    pub.authors.length > 0 ? `author = {${pub.authors.map(esc).join(' and ')}}` : null,
+    pub.venue ? `${entry.venueField} = {${esc(pub.venue)}}` : null,
+    pub.year !== undefined ? `year = {${pub.year}}` : null,
+    pub.note ? `note = {${esc(pub.note)}}` : null,
+    pub.doi ? `doi = {${pub.doi}}` : null,
+  ].filter((f): f is string => f !== null);
+
+  return `@${entry.type}{${key},\n${fields.map((f) => `  ${f}`).join(',\n')}\n}`;
 }
