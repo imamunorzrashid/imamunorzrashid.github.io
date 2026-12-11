@@ -1,12 +1,13 @@
 role: Undergraduate Researcher
 org: 'EPIC Research Group, RUET (Supervisor: Subrata Kumar Sarker)'
 kind: research
-start: '2026'
-end: '2026'
+start: '2025'
 location: ''
 link: ''
 points:
-  - 'Developed data-efficient distributed frequency controllers for multi-microgrids using transfer learning, and extended them to detect and mitigate false data injection attacks, with real-time validation on OPAL-RT. Two first-author papers: Energy Conversion and Management: X (2026) and Next Energy (accepted).'
+  - 'Proposed a data-efficient distributed frequency controller for multi-microgrids using two-phase transfer learning to adapt an autoregressive neural network to noisy, data-scarce conditions. Reduced MSE by up to 64% and training time by up to 35% compared with training from scratch, with real-time simulation on OPAL-RT OP5700. First author, Energy Conversion and Management: X (2026).'
+  - 'Developed a residual-based attack detection and mitigation framework using neural networks and Bayesian transfer learning to detect false data injection attacks in isolated microgrids. Reduced maximum frequency deviation by 86.2% and settling time by 93.8% compared with an LSTM-based detector using the same mitigation stage. First author, Next Energy (2027).'
+  - 'Extended the framework to the tertiary layer of networked microgrids to mitigate coordinated attacks across the frequency regulation and economic dispatch layers. Evaluated transfer learning under up to 50% data scarcity and 50% packet loss, with rapid convergence and low estimation error across six microgrid units despite heterogeneous impairments. Undergraduate thesis.'
 logo: /images/logos/epic-logo.webp
 image: null
 links: []

@@ -1,0 +1,11 @@
+role: Undergraduate Researcher
+org: Collaboration with Dr. Md. Rabiul Islam, University of Wollongong
+kind: research
+start: '2025'
+end: '2025'
+location: Remote
+points:
+  - Proposed an optimized unipolar PWM scheme for a modified H7 transformerless PV inverter, achieving 7.14 mA leakage current compared with 32.5 mA for conventional H7, and 98.37% efficiency. Second author, IEEE ICM 2025, Wollongong, Australia.
+links:
+  - label: Paper
+    url: https://doi.org/10.1109/ICM62621.2025.10934771

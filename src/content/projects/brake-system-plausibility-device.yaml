@@ -3,7 +3,7 @@ kind: build
 order: 2
 start: ''
 end: ''
-summary: Designed a standalone, non-programmable analog BSPD on a custom KiCad PCB, integrating window comparators, signal conditioning, fault detection, timing logic, and shutdown control compliant with Formula SAE EV regulations.
+summary: Designed a fully analog BSPD on a custom KiCad PCB for Formula SAE electric vehicles. It opens the shutdown circuit when hard braking and at least 5 kW of tractive power occur together for 500 ms.
 tags:
   - KiCad
   - Analog Electronics

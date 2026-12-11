@@ -2,12 +2,15 @@ degree: B.Sc. in Mechatronics Engineering
 institution: Rajshahi University of Engineering & Technology (RUET)
 location: Rajshahi, Bangladesh
 start: '2022'
-end: '2026'
+end: '2026-08'
 thesis_title: A Data-Driven Distributed Framework for Cyber-Resilient Frequency Support of Isolated Networked Microgrids
 supervisor: Subrata Kumar Sarker
 details:
   - 'CGPA: 3.90/4.00 (3rd of 59 students)'
+  - 'Relevant coursework: Artificial Intelligence, Control Systems, Digital Signal Processing, Power Electronics and Drives, Embedded Systems, Robotics, Machine Vision'
 logo: /images/logos/ruet-logo.png
-links: []
+links:
+  - label: Detailed Course Curriculum
+    url: https://www.mte.ruet.ac.bd/page/course-curriculum
 story: ''
 hidden: false

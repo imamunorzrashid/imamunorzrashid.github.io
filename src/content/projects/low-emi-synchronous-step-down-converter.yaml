@@ -3,7 +3,7 @@ kind: build
 order: 3
 start: ''
 end: ''
-summary: Designed a 4-layer synchronous step-down converter (26 V to 5 V at 6 A) around the LMQ61460-Q1, covering component selection, schematic design, and PCB layout following low-EMI practices; fabricated the board and bench-tested it for functional operation.
+summary: Designed a 4-layer low-EMI synchronous buck converter around TI’s automotive-grade LMQ61460-Q1, stepping 26 V (30 V maximum) down to 5 V at up to 6 A with 2.1 MHz switching. Followed TI’s layout guidelines to reduce radiated noise and improve thermal performance; fabricated the board and bench-tested it for functional operation.
 tags:
   - 4-Layer PCB
   - LMQ61460-Q1

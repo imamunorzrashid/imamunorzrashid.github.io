@@ -1,13 +1,14 @@
 role: Head of Electrical
 org: Team Crack Platoon
 kind: leadership
-start: '2026'
+start: '2025'
 end: '2026'
 location: Rajshahi
 link: https://teamcrackplatoon.com/
 points:
-  - Led the 20-member electrical division, ran the recruitment that selected 40+ members from about 300 applicants, and trained recruits in BSPD design and electrical safety.
-  - Participated in Formula SAE Japan 2025 with the team.
+  - Led a 20-member electrical team, assigning tasks against milestones and evaluating performance.
+  - Ran recruitment through a seminar, written test and viva, selecting 40+ members from about 300 applicants.
+  - Trained 11 recruits on BSPD design and safety using a custom BSPD PCB.
 logo: /images/logos/crack-platoon-logo.png
 image: null
 links: []

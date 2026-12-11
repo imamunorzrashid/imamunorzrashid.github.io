@@ -1,7 +1,7 @@
-title: 'IoT-Based Remote Health Monitoring System'
+title: 'IoT Remote Patient Health Monitoring System'
 kind: build
 order: 5
-summary: 'I built an ESP32-based IoT monitoring system that reads DHT11 and MAX30100 sensors and shows the readings remotely in real time through Blynk.'
+summary: 'Shocheton: an ESP32-based remote patient monitor that reads heart rate and SpO₂ from a MAX30100 sensor, plus temperature and humidity from a DHT11, and displays the readings in real time through the Blynk mobile app.'
 tags: ['ESP32', 'MAX30100', 'DHT11', 'Blynk']
 links:
   - label: Code

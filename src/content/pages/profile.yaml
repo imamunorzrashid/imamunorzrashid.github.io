@@ -9,60 +9,43 @@ photo_alt: Portrait of Mamun Or Rashid, a man in a blue shirt and tie against a 
 bio: |-
   I am a Mechatronics Engineering graduate of Rajshahi University of Engineering & Technology (RUET), with a CGPA of 3.90/4.00 (3rd of 59), working on data-efficient control and cyber-physical security for microgrids.
 
-  In the EPIC Research Group there, supervised by Subrata Kumar Sarker, I studied how distributed frequency controllers can keep working when their training data is scarce, noisy or under attack. My first-author paper in _Energy Conversion and Management: X_ (2026) transfers a dynamic neural network controller trained on clean data to degraded conditions through two-phase transfer learning, cutting error by up to 64% and training time by up to 35% against training from scratch, with real-time validation on OPAL-RT. A second first-author paper, accepted in _Next Energy_, extends the approach to detecting and mitigating false data injection attacks. My undergraduate thesis carries it from frequency regulation up to the economic dispatch layer.
+  Since 2025, I have worked in the EPIC Research Group at RUET, supervised by Subrata Kumar Sarker, studying how distributed frequency controllers can keep working when their training data is scarce, noisy or under attack. My first-author paper in _Energy Conversion and Management: X_ (2026) transfers a dynamic neural network controller trained on clean data to degraded conditions through two-phase transfer learning, cutting error by up to 64% and training time by up to 35% against training from scratch, with real-time validation on OPAL-RT. A second first-author paper in _Next Energy_ (2027, vol. 14, Art. no. 101200) extends the approach to detecting and mitigating false data injection attacks. My undergraduate thesis carries it from frequency regulation up to the economic dispatch layer.
 now: ''
 now_date: ''
 about_opening: ''
 audience_line: ''
 seeking: ''
 interests:
-  - Transfer Learning & Data-efficient Learning
-  - Data-driven Distributed Control
-  - Cyber-Physical Security
-  - Smart Grids & Microgrids
-  - Renewable Energy Systems
-  - Physics-informed ML for Energy Systems
+  - Data-Driven Distributed Control
+  - Cyber-Resilient Control of Networked Systems
+  - Learning-Based State Estimation
+  - Physics Informed Machine Learning for Dynamical Systems
 links:
   scholar: https://scholar.google.com/citations?user=cHE7FAUAAAAJ
   orcid: https://orcid.org/0009-0007-8391-9790
   github: https://github.com/imamunorzrashid
   linkedin: https://www.linkedin.com/in/imamunorzrashid
   researchgate: https://www.researchgate.net/profile/Mamun-Or-Rashid-6
-cv_academic: https://drive.google.com/file/d/1Xo7tER1Qupboh0M4GP3nL95p416H9Pav/view?usp=sharing
+cv_academic: /documents/Mamun_Or_Rashid_CV.pdf
 cv_lecturer: ''
 flag_counter: jXJ4
 skills:
   - label: Programming
     items:
-      - Python
       - MATLAB
+      - Python
       - C++
-  - label: ML Methods
-    items:
-      - Transfer Learning & Domain Adaptation
-      - Bayesian Regularization
-      - Dynamic Neural Networks (NARX)
-      - LSTM
-      - CNN
-      - Anomaly Detection
   - label: ML Frameworks
     items:
+      - MATLAB Neural Network Toolbox
       - TensorFlow
       - Keras
       - PyTorch
-      - MATLAB Neural Network Toolbox
   - label: Simulation & Real-time
     items:
       - MATLAB/Simulink
       - OPAL-RT (OP5700)
       - LTspice
-      - PSpice
-  - label: Domain
-    items:
-      - Microgrids
-      - Frequency Control
-      - Cyber-Physical Systems
-      - Power Electronics
   - label: Hardware
     items:
       - STM32
